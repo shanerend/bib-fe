@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bib</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>bib</h1>
+
+    <label for="book">Book:</label>
+    <input id="book" name="book" type="text" value="JAS">
+
+    <label for="chapter">Chapter:</label>
+    <input id="chapter" name="chapter" type="number" value="1" min="1">
+
+    <label for="verse">Verse:</label>
+    <input id="verse" name="verse" type="number" value="1" min="1">
+
+    <label for="entry">Enter text:</label>
+    <input id="entry" name="entry" type="text" autocomplete="off">
+
+    <p>Differences Exact: <output id="count-exact">—</output></p>
+    <p>Differences Relaxed: <output id="count-relaxed">—</output></p>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <button id="download-server-file" type="button">Download server file</button>
+
+    <fieldset>
+      <legend>Choose the JSON source</legend>
+      <label>
+        <input type="radio" name="source" value="server" checked>
+        Server file (./bib.json)
+      </label>
+      <label>
+        <input type="radio" name="source" value="local">
+        Local file
+      </label>
+    </fieldset>
+
+    <div id="local-file-section" hidden>
+      <label for="file">JSON file:</label>
+      <input id="file" name="file" type="file" accept=".json,application/json">
+    </div>
+  </main>
+</body>
+</html>

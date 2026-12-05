@@ -1,0 +1,40 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+input:not([type="radio"]) {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.source-option label {
+  display: inline;
+  margin-right: 1rem;
+  font-weight: normal;
+}
+
+.source-option input {
+  margin-right: 0.25rem;
+}
+
+p {
+  overflow-wrap: anywhere;
+}
