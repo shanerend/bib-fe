@@ -2,6 +2,7 @@ const fileInput = document.querySelector("#file");
 const localFileSection = document.querySelector("#local-file-section");
 const sourceOptions = document.querySelectorAll('input[name="source"]');
 
+const bibleInput = document.querySelector("#bible");
 const bookInput = document.querySelector("#book");
 const chapterInput = document.querySelector("#chapter");
 const verseInput = document.querySelector("#verse");
@@ -69,6 +70,11 @@ const findSelectedVerse = () => {
   ) ?? null;
 };
 
+const getSelectedVerseText = verse => {
+  const bibleVersion = bibleInput.value.trim();
+  return verse?.[bibleVersion];
+};
+
 const updateComparison = () => {
   const verse = findSelectedVerse();
 
@@ -78,7 +84,16 @@ const updateComparison = () => {
     return;
   }
 
-  const target = makeExactComparisonText(verse.NIV);
+  const verseText = getSelectedVerseText(verse);
+
+  if (!verseText) {
+    resetCounts();
+    statusOutput.textContent =
+      `No ${bibleInput.value.trim()} text found for this verse.`;
+    return;
+  }
+
+  const target = makeExactComparisonText(verseText);
 
   exactCountOutput.textContent = countCharacterDifferences(
     entryInput.value,
@@ -133,17 +148,17 @@ const handleSourceChange = () => {
   localFileSection.hidden = source !== "local";
 
   if (source === "server") {
+    bibleInput.value = "KJV";
     loadServerFile();
     return;
   }
 
-  // Invalidate any server request that is still in progress.
-  currentRequestId++;
-  bibleData = null;
-  resetCounts();
-  statusOutput.textContent = "";
-
   if (source === "local") {
+    bibleInput.value = "NIV";
+    currentRequestId++;
+    bibleData = null;
+    resetCounts();
+    statusOutput.textContent = "";
     fileInput.value = "";
   }
 };
@@ -185,7 +200,15 @@ const handleShowVerse = () => {
     return;
   }
 
-  fullVerseOutput.textContent = verse.NIV;
+  const verseText = getSelectedVerseText(verse);
+
+  if (!verseText) {
+    statusOutput.textContent =
+      `No ${bibleInput.value.trim()} text found for this verse.`;
+    return;
+  }
+
+  fullVerseOutput.textContent = verseText;
   fullVerseOutput.hidden = false;
   showVerseButton.textContent = "Hide verse";
   statusOutput.textContent = "";
@@ -217,7 +240,13 @@ for (const option of sourceOptions) {
   option.addEventListener("change", handleSourceChange);
 }
 
-for (const input of [bookInput, chapterInput, verseInput, entryInput]) {
+for (const input of [
+  bibleInput,
+  bookInput,
+  chapterInput,
+  verseInput,
+  entryInput
+]) {
   input.addEventListener("input", updateComparison);
 }
 
