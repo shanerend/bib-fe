@@ -1,32 +1,30 @@
-[
-  {
-    "book": "JAS",
-    "chapter": 1,
-    "verse": 1,
-    "text": "James, a servant of God and of the Lord Jesus Christ, To the twelve tribes scattered among the nations: Greetings."
-  },
-  {
-    "book": "JAS",
-    "chapter": 1,
-    "verse": 2,
-    "text": "Consider it pure joy, my brothers and sisters, whenever you face trials of many kinds,"
-  },
-  {
-    "book": "JAS",
-    "chapter": 1,
-    "verse": 3,
-    "text": "because you know that the testing of your faith produces perseverance."
-  },
-  {
-    "book": "JAS",
-    "chapter": 1,
-    "verse": 4,
-    "text": "Let perseverance finish its work so that you may be mature and complete, not lacking anything."
-  },
-  {
-    "book": "JAS",
-    "chapter": 1,
-    "verse": 5,
-    "text": "If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you."
-  }
-]
+{
+  "book": "JAS",
+  "chapters": [
+    {
+      "chapter": 1,
+      "verses": [
+        {
+          "verse": 1,
+          "NIV": "James, a servant of God and of the Lord Jesus Christ, To the twelve tribes scattered among the nations: Greetings."
+        },
+        {
+          "verse": 2,
+          "NIV": "Consider it pure joy, my brothers and sisters, whenever you face trials of many kinds,"
+        },
+        {
+          "verse": 3,
+          "NIV": "because you know that the testing of your faith produces perseverance."
+        },
+        {
+          "verse": 4,
+          "NIV": "Let perseverance finish its work so that you may be mature and complete, not lacking anything."
+        },
+        {
+          "verse": 5,
+          "NIV": "If any of you lacks wisdom, you should ask God, who gives generously to all without finding fault, and it will be given to you."
+        }
+      ]
+    }
+  ]
+}

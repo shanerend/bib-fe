@@ -10,7 +10,7 @@ const countRelaxedOutput = document.querySelector("#count-relaxed");
 const downloadButton = document.querySelector("#download-server-file");
 const status = document.querySelector("#status");
 
-let verses = [];
+let bibleData = null;
 let sourceRequestId = 0;
 
 const makeComparisonText = text =>
@@ -43,42 +43,65 @@ const resetCounts = () => {
   countRelaxedOutput.textContent = "—";
 };
 
-const isValidData = data =>
-  Array.isArray(data) && data.every(item =>
-    item &&
-    typeof item.book === "string" &&
-    typeof item.text === "string" &&
-    Number.isFinite(Number(item.chapter)) &&
-    Number.isFinite(Number(item.verse))
-  );
-
-const loadData = data => {
-  if (!isValidData(data)) {
-    throw new Error("The JSON must be an array of valid verse records.");
+const validateData = data => {
+  if (
+    !data ||
+    typeof data.book !== "string" ||
+    !Array.isArray(data.chapters)
+  ) {
+    throw new Error("The JSON must contain a book and an array of chapters.");
   }
 
-  verses = data;
+  for (const chapter of data.chapters) {
+    if (
+      !chapter ||
+      !Number.isFinite(Number(chapter.chapter)) ||
+      !Array.isArray(chapter.verses)
+    ) {
+      throw new Error("Each chapter must have a chapter number and verses.");
+    }
+
+    for (const verse of chapter.verses) {
+      if (
+        !verse ||
+        !Number.isFinite(Number(verse.verse)) ||
+        typeof verse.NIV !== "string"
+      ) {
+        throw new Error("Each verse must have a verse number and NIV text.");
+      }
+    }
+  }
+
+  return data;
+};
+
+const loadData = data => {
+  bibleData = validateData(data);
   updateComparison();
 };
 
 const updateComparison = () => {
   const book = bookInput.value.trim();
-  const chapter = Number(bookChapterValue());
-  const verse = Number(verseInput.value);
+  const chapterNumber = Number(chapterInput.value);
+  const verseNumber = Number(verseInput.value);
 
-  const match = verses.find(item =>
-    item.book === book &&
-    Number(item.chapter) === chapter &&
-    Number(item.verse) === verse
+  const chapter = bibleData?.book === book
+    ? bibleData.chapters.find(
+        item => Number(item.chapter) === chapterNumber
+      )
+    : null;
+
+  const match = chapter?.verses.find(
+    item => Number(item.verse) === verseNumber
   );
 
   if (!match) {
     resetCounts();
-    status.textContent = verses.length ? "No matching verse found." : "";
+    status.textContent = bibleData ? "No matching verse found." : "";
     return;
   }
 
-  const target = makeComparisonText(match.text);
+  const target = makeComparisonText(match.NIV);
 
   countExactOutput.textContent = countDifferences(entryInput.value, target);
   countRelaxedOutput.textContent = countDifferences(
@@ -88,8 +111,6 @@ const updateComparison = () => {
 
   status.textContent = "";
 };
-
-const bookChapterValue = () => chapterInput.value;
 
 const fetchServerFile = async () => {
   const response = await fetch("./bib.json");
@@ -114,7 +135,7 @@ const loadServerFile = async () => {
   } catch (error) {
     if (requestId !== sourceRequestId) return;
 
-    verses = [];
+    bibleData = null;
     resetCounts();
     status.textContent = `Could not load server file: ${error.message}`;
   }
@@ -131,7 +152,7 @@ const updateSourceDisplay = () => {
     loadServerFile();
   } else if (selectedSource === "local") {
     sourceRequestId++;
-    verses = [];
+    bibleData = null;
     resetCounts();
     status.textContent = "";
     fileInput.value = "";
@@ -153,7 +174,7 @@ fileInput.addEventListener("change", async () => {
   } catch (error) {
     if (requestId !== sourceRequestId) return;
 
-    verses = [];
+    bibleData = null;
     resetCounts();
     status.textContent = `Could not load local file: ${error.message}`;
   }
