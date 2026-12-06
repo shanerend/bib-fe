@@ -9,6 +9,8 @@ const countExactOutput = document.querySelector("#count-exact");
 const countRelaxedOutput = document.querySelector("#count-relaxed");
 const downloadButton = document.querySelector("#download-server-file");
 const status = document.querySelector("#status");
+const showVerseButton = document.querySelector("#show-verse");
+const fullVerseOutput = document.querySelector("#full-verse");
 
 let bibleData = null;
 let sourceRequestId = 0;
@@ -75,12 +77,7 @@ const validateData = data => {
   return data;
 };
 
-const loadData = data => {
-  bibleData = validateData(data);
-  updateComparison();
-};
-
-const updateComparison = () => {
+const findSelectedVerse = () => {
   const book = bookInput.value.trim();
   const chapterNumber = Number(chapterInput.value);
   const verseNumber = Number(verseInput.value);
@@ -91,9 +88,13 @@ const updateComparison = () => {
       )
     : null;
 
-  const match = chapter?.verses.find(
+  return chapter?.verses.find(
     item => Number(item.verse) === verseNumber
   );
+};
+
+const updateComparison = () => {
+  const match = findSelectedVerse();
 
   if (!match) {
     resetCounts();
@@ -110,6 +111,11 @@ const updateComparison = () => {
   );
 
   status.textContent = "";
+};
+
+const loadData = data => {
+  bibleData = validateData(data);
+  updateComparison();
 };
 
 const fetchServerFile = async () => {
@@ -159,7 +165,7 @@ const updateSourceDisplay = () => {
   }
 };
 
-fileInput.addEventListener("change", async () => {
+const handleFileChange = async () => {
   const file = fileInput.files[0];
   if (!file) return;
 
@@ -178,9 +184,22 @@ fileInput.addEventListener("change", async () => {
     resetCounts();
     status.textContent = `Could not load local file: ${error.message}`;
   }
-});
+};
 
-downloadButton.addEventListener("click", async () => {
+const handleShowVerse = () => {
+  const match = findSelectedVerse();
+
+  if (!match) {
+    fullVerseOutput.hidden = true;
+    status.textContent = "No matching verse found.";
+    return;
+  }
+
+  fullVerseOutput.textContent = match.NIV;
+  fullVerseOutput.hidden = false;
+};
+
+const handleDownload = async () => {
   try {
     const response = await fetchServerFile();
     const blob = await response.blob();
@@ -198,15 +217,19 @@ downloadButton.addEventListener("click", async () => {
   } catch (error) {
     status.textContent = `Could not download server file: ${error.message}`;
   }
-});
+};
 
-sourceOptions.forEach(option => {
+fileInput.addEventListener("change", handleFileChange);
+showVerseButton.addEventListener("click", handleShowVerse);
+downloadButton.addEventListener("click", handleDownload);
+
+for (const option of sourceOptions) {
   option.addEventListener("change", updateSourceDisplay);
-});
+}
 
-[bookInput, chapterInput, verseInput, entryInput].forEach(input => {
+
+for (const input of [bookInput, chapterInput, verseInput, entryInput]) {
   input.addEventListener("input", updateComparison);
-});
+}
 
-// Apply the initially selected source on page load.
 updateSourceDisplay();
